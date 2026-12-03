@@ -1,87 +1,341 @@
+const API = "./data/plants.json";
+const STORAGE = "flora-plants-added";
 
+let plants = [];
+const totalprods = document.getElementById("totaleprod")
+const grid = document.getElementById("plant-grid");
+const form = document.getElementById("plant-form");
 const dialog = document.getElementById("plant-dialog");
-const INPUT1 = document.getElementById("plant-name")
-const INPUT3 = document.getElementById("plant-category")
-const INPUT4 = document.getElementById("plant-exposure")
-const INPUT5 = document.getElementById("plant-price")
-const INPUT6 = document.getElementById("plant-scientific")
-const INPUT7 = document.getElementById("plant-image")
-const btn1 = document.getElementById("btn-add-plant");
-const btn2 = document.getElementById("btn-cancel-dialog");
-const btnClose = document.getElementById("btn-close-dialog");
+const btnAdd = document.getElementById("btn-add-plant");
+const btnCancel = document.getElementById("btn-cancel-dialog");
+const count = document.getElementById("plants-count");
+const emptyState = document.getElementById("empty-state");
+const totale = document.getElementById("total-plante");
+const totalplnts = document.getElementById("totalplnt")
+const critic = document.getElementById("critical-count")
+const recherche = document.getElementById("search")
+const rules = {
+    "plant-name": {
+        regex: /^[\p{L}\s'-]{2,50}$/u,
+        message: "2 à 50 caractères : lettres, espaces, tirets ou apostrophes."
+    },
+    "plant-scientific": {
+        regex: /^[\p{L}\s.-]{2,80}$/u,
+        message: "Lettres, espaces, points ou tirets uniquement.",
+        optional: true
+    },
+    "plant-quantity": {
+        regex: /^\d+$/,
+        message: "Nombre entier positif uniquement."
+    },
+    "plant-price": {
+        regex: /^\d+(\.\d{1,2})?$/,
+        message: "Prix positif avec 2 décimales maximum."
+    },
+    "plant-image": {
+        regex: /^https?:\/\/\S+$/i,
+        message: "L'URL doit commencer par http:// ou https://",
+        optional: true
+    }
+};
+function validateForm() {
+    let valid = true;
 
-function showmodale() {
-    dialog.showModal();
+    for (const id in rules) {
+        const input = document.getElementById(id);
+        if (!input) continue;
+
+        const rule = rules[id];
+        const value = input.value.trim();
+        let error = "";
+
+        if (value === "") {
+            if (!rule.optional) error = "Ce champ est obligatoire.";
+        } else if (!rule.regex.test(value)) {
+            error = rule.message;
+        }
+
+        input.setCustomValidity(error);
+        if (error) valid = false;
+    }
+
+    return valid;
 }
-function closePlantDialog() {
-    dialog.close();
+for (const id in rules) {
+    const input = document.getElementById(id);
+    if (input) {
+        input.addEventListener("input", function () {
+            input.setCustomValidity("");
+        });
+    }
+}
+function getSavedPlants() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE)) || [];
+    } catch {
+        return [];
+    }
+}
+function savePlants() {
+    const localPlants = plants.filter(plant => plant.local === true);
+    localStorage.setItem(STORAGE, JSON.stringify(localPlants));
+}
+async function loadPlants() {
+    try {
+        const response = await fetch(API);
 
+        if (!response.ok) {
+            throw new Error("Erreur de chargement");
+        }
+
+        const data = await response.json();
+
+        const apiPlants = data.plants.map(plant => ({
+            ...plant,
+            local: false
+        }));
+
+        plants = [...apiPlants, ...getSavedPlants()];
+
+    } catch (error) {
+        console.error(error);
+        plants = getSavedPlants();
+    }
+
+    displayPlants(plants);
+    updateTotal();
 }
 
-btn1.addEventListener("click", showmodale);
-btnClose.addEventListener("click", closePlantDialog);
-btn2.addEventListener("click", closePlantDialog);
-document.getElementById("plant-form").addEventListener("submit", (e) => {
-    e.preventDefault();
+function createCard(plant) {
+    const card = document.createElement("article");
 
-    const plant = {
-        name: INPUT1.value,
-        category: INPUT3.value,
-        exposure: INPUT4.value,
-        quantity: Number(document.getElementById("plant-quantity").value),
-        price: Number(INPUT5.value),
-        scientific: INPUT6.value,
-        image: INPUT7.value
-    };
+    card.className = "bg-white border border-[#DFE7DC] rounded-xl flex flex-col gap-1";
 
-    plants.push(plant);
-
-    affcards();
-    closePlantDialog();
-
-    e.target.reset();
-});
-
-const plants = [];
-
-function creerCarte(plante) {
-    const carte = document.createElement("article");
     const image = document.createElement("img");
-    const titre = document.createElement("h3");
-    const categorie = document.createElement("span");
-    const exposition = document.createElement("p");
-    const prix = document.createElement("p");
-    const actions = document.createElement("div");
 
-    carte.className =
-        "bg-white border border-[#DFE7DC] rounded-xl shadow-sm flex flex-col p-4 gap-3";
-
-    image.src = plante.image || "";
-    image.alt = `Image de ${plante.name}`;
+    image.src = plant.image || "";
+    image.alt = plant.name;
     image.className = "w-full h-48 object-cover rounded-lg";
 
-    titre.textContent = plante.name;
-    titre.className = "text-xl font-bold text-[#1D3025]";
+    if (!plant.image) {
+        image.classList.add("hidden");
+    }
 
-    categorie.textContent = plante.category || "Catégorie inconnue";
-    categorie.className = "text-sm font-semibold text-[#527A5A]";
+    const name = document.createElement("h3");
 
-    exposition.textContent = `Exposition : ${plante.exposure || "Non précisée"}`;
-    exposition.className = "text-sm text-[#66766B]";
+    name.textContent = plant.name;
 
-    prix.textContent = `${plante.price ?? "Prix non défini"} €`;
-    prix.className = "text-lg font-bold text-[#1D3025]";
+    name.className = "text-xl font-bold text-[#1D3025]";
 
-    actions.className = "flex gap-2 mt-auto";
 
-    carte.append(
+    const scientificName = document.createElement("p");
+
+    scientificName.textContent = plant.scientificName || "Nom scientifique non disponible";
+
+    scientificName.className = "text-sm italic text-[#66766B]";
+
+
+    const category = document.createElement("p");
+
+    category.textContent = plant.category || "Sans catégorie";
+
+    category.className = "text-sm font-semibold text-[#527A5A]";
+
+
+    const exposure = document.createElement("p");
+
+    exposure.textContent = "Exposition : " + (plant.exposition || "Non précisée");
+
+    exposure.className = "text-sm text-[#66766B]";
+
+
+    const quantity = document.createElement("p");
+
+    quantity.textContent = "Quantité : " + plant.quantity;
+
+    quantity.className = "text-sm text-[#66766B]";
+
+    if (Number(plant.quantity) < 6) {
+        quantity.textContent += " · Stock critique";
+        quantity.className = "text-sm bg-red-600 w-[50%]  px-1 rounded-xl text-[#66766B]";
+    }
+
+    const price = document.createElement("p");
+    price.textContent = plant.price + " DH";
+    price.className = "text-lg font-bold text-[#1D3025]";
+    
+    const btnmod = document.createElement("button")
+    btnmod.textContent = "modifier"
+     btnmod.className = "text-sm bg-blue-600 w-[50%]  px-1 rounded-md m-2 text-[#66766B]";
+
+    const btnsup = document.createElement("button")
+    btnsup.textContent = "supprimer"
+    btnsup.className = "text-sm bg-red-600 w-[50%]  px-1 rounded-md m-2 text-[#66766B]";
+     const con = document.createElement("div")
+     con.className = "flex gap-2"
+    con.append( btnmod,
+
+        btnsup)
+
+
+
+
+
+    card.append(
+
         image,
-        titre,
-        categorie,
-        exposition,
-        prix,
-        actions
+
+        name,
+
+        scientificName,
+
+        category,
+
+        exposure,
+
+        quantity,
+
+        price,
+
+       
+        con
     );
 
-    return carte;
+    return card;
 }
+
+function displayPlants(plants) {
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    plants.forEach(plant => {
+        grid.appendChild(createCard(plant));
+    });
+
+    if (count) {
+        const total = plants.reduce((sum, plant) => {
+            return sum + 1 || 0;
+        }, 0);
+
+        count.textContent = total + " plantes";
+    }
+
+    if (emptyState) {
+        emptyState.classList.toggle("hidden", plants.length > 0);
+    }
+}
+
+function openDialog() {
+    if (dialog) {
+        dialog.showModal();
+        
+     document.getElementById("plant-dialog-title").textContent = "Ajouter une plante"
+    }
+}
+
+function closeDialog() {
+    if (dialog) {
+        dialog.close();
+    }
+}
+
+if (btnAdd) {
+    btnAdd.addEventListener("click", openDialog);
+}
+
+if (btnCancel) {
+    btnCancel.addEventListener("click", closeDialog);
+}
+
+if (form) {
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!validateForm() || !form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const plant = {
+            id: Date.now(),
+
+            name: document.getElementById("plant-name").value.trim(),
+
+            scientificName: document.getElementById("plant-scientific").value.trim(),
+
+            category: document.getElementById("plant-category").value,
+
+            exposition: document.getElementById("plant-exposure").value,
+
+            quantity: Number(document.getElementById("plant-quantity").value),
+
+            price: Number(document.getElementById("plant-price").value),
+
+            image: document.getElementById("plant-image").value.trim(),
+
+            local: true
+        };
+
+        plants.push(plant);
+
+        savePlants();
+        displayPlants(plants);
+        updateTotal();
+        form.reset();
+        closeDialog();
+    });
+}
+function updateTotal() {
+    const totalElement = document.getElementById("total");
+    if (!totalElement) return;
+    totalElement.textContent = plants.length;         
+}
+
+function supprimerPlantes(index) {
+  if (confirm("Voulez-vous vraiment supprimer cet élément ?")) {
+    plants.splice(index, 1);
+    savePlants();
+    displayPlants(plants);
+    updateTotal();
+  }
+}
+function modifierplants(index) {
+
+
+
+
+}
+
+grid.addEventListener("click", function (e) {
+  if (e.target.textContent === "supprimer") {
+    const card = e.target.closest("article");
+    const cards = Array.from(grid.children);
+    const index = cards.indexOf(card);
+    supprimerPlantes(index);
+  }
+});
+ console.log(grid.children)
+grid.addEventListener("click", function (e) {
+  if (e.target.textContent === "modifier") {
+     dialog.showModal();
+     document.getElementById("plant-dialog-title").textContent = "modifier une plante"
+    const card = e.target.closest("article");
+    const cards = Array.from(grid.children);
+    const index = cards.indexOf(card);
+
+  }
+});
+recherche.addEventListener("input", () => {
+ const nom = recherche.value.trim().toLowerCase();
+ const rechercheParNom = plants.filter(plnat => (plnat.name.includes(nom)))
+
+ console.log(rechercheParNom);
+ 
+  
+ displayPlants(rechercheParNom);
+  
+ 
+  
+})
+loadPlants();

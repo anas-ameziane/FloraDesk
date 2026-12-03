@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FloraDesk : gestion d'inventaire d'une pépinière.">
+  <title>FloraDesk – Inventaire</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   <script src="./tailwind.config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="/assets/logoplants.png" type="image/x-icon">
+</head>
+
+<body class="min-h-screen bg-flora-bg font-['Inter',system-ui,sans-serif] text-flora-text">
+  <div class="min-h-screen ">
+    <header >
+    <div class="flex bg-[#1D3025] p-3 ">
+       <a href="index.html" class="flex px-16 items-center gap-2.5 px-1.5"><span class="grid h-9 w-9 place-items-center rounded-[10px] bg-flora-primary text-flora-text"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="text-xl text-black font-bold">FloraDesk</span></a>
+
+      <nav class="flex gap-2" aria-label="Navigation principale">
+        <a href="index.html" aria-current="page"
+          class="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-white/10 hover:text-white"><span>▦</span>Tableau
+          de bord</a>
+
+        <a href="inventaire.html"
+          class="flex shrink-0 items-center gap-2.5 rounded-lg bg-flora-primary px-3 py-2 text-sm font-semibold text-flora-text"><span>▱</span>Inventaire</a>
+
+      </nav>
+    </div>
+  </header>
+    <main class="flex min-w-0 flex-1 flex-col gap-6 px-4 py-6 md:px-8 lg:ml-[206px] lg:px-8 lg:py-8">
+
+      <section class="flex flex-col gap-5">
+        <header class="flex flex-wrap items-center justify-between gap-4">
+          <div><h1 class="text-2xl font-bold">Inventaire</h1><p class="mt-1 text-sm text-flora-muted">Gérez les plantes de votre pépinière</p></div>
+          <button id="btn-add-plant" class="rounded-lg bg-flora-primary px-4 py-3 text-sm font-semibold hover:bg-flora-hover">+ Ajouter une plante</button>
+        </header>
+        <div class="flex flex-col gap-3 md:flex-row">
+          <input id="search" type="search" placeholder="Rechercher une plante..." class="h-11 min-w-0 flex-1 rounded-lg border  bg-white px-4 text-sm outline-none focus:border-flora-primary">
+          <select id="filter-category" class="h-11 rounded-lg border  bg-white px-3 text-sm"><option value="">Toutes les catégories</option><option>Plante d'intérieur</option><option>Aromatique</option><option>Arbre fruitier</option><option>Succulente</option></select>
+          <select id="sort" class="h-11 rounded-lg border  bg-white px-3 text-sm"><option value="name-asc">Nom A-Z</option><option value="name-desc">Nom Z-A</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="quantity-asc">Quantité croissante</option><option value="quantity-desc">Quantité décroissante</option></select>
+        </div>
+        <p id="plants-count" class="text-sm text-flora-muted">0 plante</p>
+        <div id="plant-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+        <div id="empty-state" class="hidden rounded-xl border  bg-white p-12 text-center">
+          <p class="text-lg font-semibold">Aucune plante trouvée</p><p class="mt-2 text-sm text-flora-muted">Ajoutez une plante ou modifiez vos filtres.</p>
+          <button id="btn-reset-filters" class="mt-4 rounded-lg border  px-4 py-2 text-sm">Réinitialiser les filtres</button>
+        </div>
+      </section>
+
+<dialog id="plant-dialog" class="w-[min(560px,calc(100%-32px))] rounded-2xl border-0 p-6 shadow-2xl backdrop:bg-black/50">
+  <form id="plant-form" class="flex flex-col gap-4">
+    <div class="flex items-center justify-between"><h2 id="plant-dialog-title" class="text-xl font-bold">Ajouter une plante</h2></div>
+    <input type="hidden" maxlength="25" id="plant-id">
+    <div class="flex flex-col gap-1"><label for="plant-name" class="text-sm ">Nom *</label><input id="plant-name" required class="h-11 rounded-lg border  px-3 outline-none focus:border-flora-primary"></div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1"><label for="plant-category" class="text-sm ">Catégorie *</label><select id="plant-category" required class="h-11 rounded-lg border  px-3"><option value="">Choisir...</option><option>Plante d'intérieur</option><option>Aromatique</option><option>Arbre fruitier</option><option>Succulente</option></select></div>
+      <div class="flex flex-col gap-1"><label for="plant-exposure" class="text-sm ">Exposition *</label><select id="plant-exposure" required class="h-11 rounded-lg border  px-3"><option value="">Choisir...</option><option>Soleil</option><option>Mi-ombre</option><option>Ombre</option></select></div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1"><label for="plant-quantity" class="text-sm ">Quantité *</label><input id="plant-quantity" type="number" min="0" required class="h-11 rounded-lg border  px-3"></div>
+      <div class="flex flex-col gap-1"><label for="plant-price" class="text-sm ">Prix unitaire (DH) *</label><input id="plant-price" type="number" min="0" step="0.01" required class="h-11 rounded-lg border  px-3"></div></div>
+    <div class="flex flex-col gap-1"><label for="plant-scientific" class="text-sm ">Nom scientifique</label><input id="plant-scientific" class="h-11 rounded-lg border  px-3"></div>
+    <div class="flex flex-col gap-1"><label for="plant-image" class="text-sm ">URL de l'image (optionnel)</label><input id="plant-image" type="url" placeholder="https://..." class="h-11 rounded-lg border  px-3"></div>
+    <div class="flex justify-end gap-2 pt-2"><button type="button" id="btn-cancel-dialog" class="rounded-lg border  px-4 py-2 text-sm">Annuler</button><button type="submit" class="rounded-lg bg-flora-primary px-4 py-2 text-sm font-semibold hover:bg-flora-hover">Enregistrer</button></div>
+  </form>
+</dialog>
+
+      <footer class="mt-auto pt-8 text-center text-xs text-flora-muted">© 2026 FloraDesk – Gestion de pépinière</footer>
+    </main>
+  </div>
+  <div id="toasts" class="fixed bottom-4 right-4 z-50 grid gap-2" aria-live="polite"></div>
+  <script src="./script.js" defer></script>
+</body>
+</html>
