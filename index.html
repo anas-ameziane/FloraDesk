@@ -85,7 +85,7 @@
           </div>
           <input type="hidden" id="plant-id">
           <div class="flex flex-col gap-1"><label for="plant-name" class="text-sm font-medium">Nom *</label>
-          <inputid="plant-name" requiredclass="h-11 rounded-lg border border-flora-border px-3 outline-none focus:border-flora-primary"></div>
+          <input id="plant-name" required class="h-11 rounded-lg border border-flora-border px-3 outline-none focus:border-flora-primary"></div>
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="flex flex-col gap-1"><label for="plant-category" class="text-sm font-medium">Catégorie
                 *</label><select id="plant-category" required class="h-11 rounded-lg border border-flora-border px-3">
@@ -133,12 +133,13 @@
             <label for="city" class="sr-only">Ville</label>
             <input id="city" list="cities" value="Agadir" placeholder="Saisir une ville" class="h-11 min-w-0 flex-1 rounded-lg border border-flora-border px-3 text-sm">
             <datalist id="cities"><option value="Rabat"><option value="Casablanca"><option value="Agadir"><option value="Marrakech"><option value="Meknès"><option value="Safi"><option value="Nador"><option value="Youssoufia"></datalist>
-            <button class="rounded-lg bg-flora-primary px-4 py-2 text-sm font-semibold hover:bg-flora-hover" type="submit">Rechercher</button>
+          <button id="Recherche" class="rounded-lg bg-flora-primary px-4 py-2 text-sm font-semibold hover:bg-flora-hover" type="submit">Rechercher</button>
           </form>
           <p id="weather-status" class="mt-4 hidden text-sm text-flora-muted" role="status"></p>
+          <p id="cityName" class="mt-4 hidden text-sm text-flora-muted" role="status"></p>
           <div id="weather-result" class="mt-5">
-            <div class="flex items-center gap-4"><span id="weather-icon" class="text-5xl text-flora-primary">☀</span><div><p id="weather-temp" class="text-5xl font-bold">--°C</p><p id="weather-city" class="mt-1 text-sm text-flora-muted">Saisissez une ville pour charger la météo.</p></div></div>
-            <div class="mt-5 grid gap-3 sm:grid-cols-2"><div class="rounded-lg bg-flora-bg p-4"><p class="text-xs text-flora-muted">≋ Vent</p><p id="weather-wind" class="mt-2 text-lg font-semibold">-- km/h</p></div><div class="rounded-lg bg-flora-bg p-4"><p class="text-xs text-flora-muted">♢ Précipitations</p><p id="weather-rain" class="mt-2 text-lg font-semibold">-- mm</p></div></div>
+            <div class="flex items-center gap-4"><span id="weather-icon" class="text-5xl text-flora-primary">☀</span><div><p id="weather-temp" class="text-5xl font-bold">°C</p><p id="weather-city" class="mt-1 text-sm text-flora-muted">Saisissez une ville pour charger la météo.</p></div></div>
+            <div class="mt-5 grid gap-3 sm:grid-cols-2"><div class="rounded-lg bg-flora-bg p-4"><p class="text-xs text-flora-muted">≋ Vent</p><p id="weather-wind" class="mt-2 text-lg font-semibold">km/h</p></div><div class="rounded-lg bg-flora-bg p-4"><p class="text-xs text-flora-muted">♢ Précipitations</p><p id="weather-rain" class="mt-2 text-lg font-semibold">mm</p></div></div>
             <p id="weather-advice" class="mt-4 rounded-lg bg-flora-tint p-4 text-sm">ⓘ Les données météo apparaîtront ici.</p>
           </div>
         </div>
