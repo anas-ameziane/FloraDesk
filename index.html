@@ -43,8 +43,8 @@
             class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-flora-primary px-4 text-sm font-semibold text-flora-text transition hover:bg-flora-hover"><span
               class="text-xl leading-none">+</span> Ajouter une plante</button>
         </header>
-        <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_253px]">
-          <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Statistiques">
+        
+          <section class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistiques">
             <article class="rounded-xl border border-flora-border bg-white p-4 shadow-soft">
               <h2 class="text-xs font-medium text-flora-muted">Références</h2>
               <p id="totalplnt" class="mt-2 text-2xl font-bold">0</p>
@@ -60,16 +60,17 @@
               <p id="totaleprod" class="mt-2 text-2xl font-bold">0 DH</p>
               <p class="text-xs text-flora-muted">valeur financière</p>
             </article>
-          </section>
-          <article class="rounded-xl border border-flora-border bg-white p-4 shadow-soft">
+            <article class="rounded-xl border border-flora-border bg-white p-4 shadow-soft">
             <h2 class="flex items-center gap-2 text-sm font-semibold"><span class="text-flora-danger">⚠</span> Stock
               critique <span id="critical-count"
                 class="rounded-full bg-flora-danger px-2 py-0.5 text-xs text-white">0</span></h2>
             <p class="mt-1 text-[11px] leading-4 text-flora-muted">Plantes avec 5 unités ou moins à réapprovisionner.
             </p>
-            <ul id="critical-list" class="mt-2 grid gap-2"></ul>
+
           </article>
-        </div>
+          </section>
+        
+        
         <section>
 
 
@@ -131,8 +132,8 @@
           <h2 class="mb-3 font-semibold">Rechercher une ville</h2>
           <form id="weather-form" class="flex flex-col gap-2 sm:flex-row">
             <label for="city" class="sr-only">Ville</label>
-            <input id="city" list="cities" value="Agadir" placeholder="Saisir une ville" class="h-11 min-w-0 flex-1 rounded-lg border border-flora-border px-3 text-sm">
-            <datalist id="cities"><option value="Rabat"><option value="Casablanca"><option value="Agadir"><option value="Marrakech"><option value="Meknès"><option value="Safi"><option value="Nador"><option value="Youssoufia"></datalist>
+            <input id="city" list="cities" value="Youssoufia" placeholder="Saisir une ville" class="h-11 min-w-0 flex-1 rounded-lg border border-flora-border px-3 text-sm">
+            
           <button id="Recherche" class="rounded-lg bg-flora-primary px-4 py-2 text-sm font-semibold hover:bg-flora-hover" type="submit">Rechercher</button>
           </form>
           <p id="weather-status" class="mt-4 hidden text-sm text-flora-muted" role="status"></p>
