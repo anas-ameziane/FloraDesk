@@ -1,0 +1,24 @@
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs / IDE
+.vscode/
+.idea/
+*.swp
+
+# Dépendances et builds (si un outil de build est ajouté plus tard)
+node_modules/
+dist/
+build/
+
+# Variables d'environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Journaux et fichiers temporaires
+*.log
+npm-debug.log*
+*.tmp
