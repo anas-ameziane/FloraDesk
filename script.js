@@ -190,6 +190,9 @@ async function fetchDatameteo() {
         if (temp) temp.textContent = "";
         if (prec) prec.textContent = "";
         if (wind) wind.textContent = "";
+        infor.textContent = "check you internet"
+
+        
     }
 }
 
@@ -289,12 +292,13 @@ function openDialog() {
 }
 
 function closeDialog() {
-    if (dialog) {
+     
         dialog.close();
         editingIndex = null;
         if (form) form.reset();
         clearErrors();
-    }
+
+    
 }
 
 if (btnAdd) {
@@ -340,7 +344,7 @@ if (form) {
 
         savePlants();
         refresh();
-        closeDialog();
+         dialog.close();
     });
 }
 
@@ -453,7 +457,6 @@ function updateStats(plants) {
     if (totalprods) totalprods.textContent = totalValue + " DH";
     if (critic) critic.textContent = criticalCount;
 
-    displayCritical(plants);
 }
 
 loadPlants();
